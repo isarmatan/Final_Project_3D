@@ -1,0 +1,145 @@
+.layoutsPage { max-width: 1100px; margin: 0 auto; }
+
+.layoutsTop{
+  display:flex;
+  align-items:flex-start;
+  justify-content:space-between;
+  gap: 16px;
+  margin-bottom: 14px;
+}
+
+.layoutsTitle{
+  margin:0;
+  font-size: 26px;
+  font-weight: 880;
+  letter-spacing: 0.2px;
+  color: rgba(234,242,255,0.95);
+}
+
+.layoutsSub{
+  margin:6px 0 0;
+  font-size: 13.5px;
+  color: rgba(234,242,255,0.72);
+}
+
+.layoutsBtn{
+  height: 44px;
+  padding: 0 14px;
+  border-radius: 12px;
+  border: 1px solid rgba(200, 240, 255, 0.18);
+  background: rgba(20, 60, 95, 0.55);
+  backdrop-filter: blur(10px);
+  color: rgba(234,242,255,0.95);
+  font-weight: 900;
+  cursor:pointer;
+  transition: transform 160ms ease, background 160ms ease;
+}
+.layoutsBtn:hover{ transform: translateY(-2px); background: rgba(20, 60, 95, 0.68); }
+
+.layoutsBar{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap: 12px;
+  margin: 14px 0 18px;
+}
+
+.layoutsSearch{
+  width: min(520px, 100%);
+  height: 44px;
+  border-radius: 12px;
+  border: 1px solid rgba(200, 240, 255, 0.16);
+  background: rgba(10, 25, 45, 0.18);
+  color: rgba(234,242,255,0.95);
+  padding: 0 14px;
+  outline:none;
+}
+.layoutsSearch::placeholder{ color: rgba(234,242,255,0.55); }
+
+.layoutsCount{ font-size: 13px; color: rgba(234,242,255,0.65); }
+
+.layoutsGrid{
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+  gap: 28px;
+  margin-top: 18px;
+}
+
+@media (max-width: 980px){ .layoutsGrid{ grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 640px){
+  .layoutsTop{ flex-direction: column; }
+  .layoutsGrid{ grid-template-columns: 1fr; }
+}
+
+.layoutCard{
+  text-align: left;
+  border-radius: 16px;
+  border: 1px solid rgba(200, 240, 255, 0.18);
+  background: rgba(10, 25, 45, 0.32);
+  backdrop-filter: blur(10px);
+  padding: 14px;
+  cursor:pointer;
+
+  box-shadow:
+    0 18px 46px rgba(0,0,0,0.40),
+    0 12px 28px rgba(0,120,200,0.18),
+    inset 0 1px 0 rgba(255,255,255,0.10);
+
+  transition: transform 160ms ease, background 160ms ease, box-shadow 160ms ease;
+}
+
+.layoutCard:hover{
+  transform: translateY(-2px);
+  background: rgba(10, 25, 45, 0.42);
+  box-shadow:
+    0 24px 60px rgba(0,0,0,0.50),
+    0 14px 34px rgba(0,160,255,0.22),
+    inset 0 1px 0 rgba(255,255,255,0.12);
+}
+
+.layoutCardHead{
+  display:flex;
+  justify-content:space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.layoutName{ font-weight: 900; font-size: 15px; color: rgba(234,242,255,0.95); }
+.layoutMeta{ font-size: 12px; color: rgba(234,242,255,0.62); }
+
+.layoutStats{
+  display:flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+
+.layoutPill{
+  font-size: 12px;
+  padding: 7px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(200, 240, 255, 0.14);
+  background: rgba(10, 25, 45, 0.25);
+  color: rgba(234,242,255,0.85);
+}
+
+.layoutNote{
+  font-size: 13px;
+  color: rgba(234,242,255,0.78);
+  min-height: 18px;
+  margin-bottom: 10px;
+}
+.layoutNoteMuted{ color: rgba(234,242,255,0.48); }
+
+.layoutHint{
+  font-size: 12.5px;
+  color: rgba(143,220,255,0.85);
+  font-weight: 800;
+}
+
+.layoutsPage {
+  max-width: 1600px;   /* או 1600px אם בא לך ממש רחב */
+  margin: 0 auto;
+  width: 100%;
+}
+

@@ -1,0 +1,38 @@
+.aboutPage {
+  max-width: 900px;
+  margin: 0 auto;
+  color: rgba(234, 242, 255, 0.92);
+}
+
+.aboutTitle {
+  margin: 0 0 12px;
+  font-size: 28px;
+  font-weight: 880;
+}
+
+.aboutIntro {
+  font-size: 14.5px;
+  color: rgba(234, 242, 255, 0.75);
+  margin-bottom: 24px;
+}
+
+.aboutSection {
+  margin-bottom: 22px;
+}
+
+.aboutSection h2 {
+  font-size: 17px;
+  font-weight: 850;
+  margin-bottom: 8px;
+}
+
+.aboutSection ul {
+  margin: 0;
+  padding-left: 18px;
+}
+
+.aboutSection li {
+  margin-bottom: 6px;
+  font-size: 14px;
+  color: rgba(234, 242, 255, 0.85);
+}

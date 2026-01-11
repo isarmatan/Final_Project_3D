@@ -1,0 +1,66 @@
+.appLayout {
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: #0b1420;
+  color: #eaf2ff;
+  overflow: hidden;
+}
+
+.appLayout__header {
+  height: 64px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 0 24px;
+  background: rgba(10, 25, 45, 0.6);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid rgba(160, 220, 255, 0.15);
+  font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+}
+
+.appLayout__home {
+  font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+  font-weight: 800;
+  letter-spacing: 0.2px;
+  color: rgba(143, 220, 255, 0.95);
+  text-decoration: none;
+}
+
+.appLayout__title {
+  font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+  font-weight: 800;
+  letter-spacing: 0.15px;
+  color: rgba(234, 242, 255, 0.9);
+}
+
+.appLayout__content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  position: relative;
+}
+
+/* Variant overrides */
+.appLayout--workspace .appLayout__content {
+  padding: 0;
+}
+
+.appLayout--dashboard .appLayout__content {
+  padding: 24px;
+  overflow-y: auto;
+}
+
+.appLayout--cinematic {
+  background: radial-gradient(circle at top, #102a43, #060b12);
+}
+
+.appLayout--dashboard {
+  background: #0a1220;
+}
+
+.appLayout--workspace {
+  background: #0b1420;
+}
