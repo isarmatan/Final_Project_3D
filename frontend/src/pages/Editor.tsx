@@ -66,41 +66,40 @@ export default function Editor() {
   const [draftId, setDraftId] = useState<string | null>(null);
   const [grid, setGrid] = useState<GridDTO | null>(null);
   const [selectedTool, setSelectedTool] = useState<Tool>(TOOLS[1]); // Default to Road
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(false);
   const [viewMode, setViewMode] = useState<"2D" | "3D">("3D");
   const [saving, setSaving] = useState(false);
   const [validationErrors, setValidationErrors] = useState<ErrorDTO[]>([]);
   const [saveDialogOpen, setSaveDialogOpen] = useState(false);
   const [saveName, setSaveName] = useState("");
   const [saveError, setSaveError] = useState<string | null>(null);
+  
+  // Initialization State
+  const [initWidth, setInitWidth] = useState(20);
+  const [initHeight, setInitHeight] = useState(15);
 
-  // Initialize Draft
-  useEffect(() => {
-    const initDraft = async () => {
-      try {
-        setLoading(true);
-        // Start with a blank draft 20x15
-        const res = await fetch(`${API_URL}/editor/drafts`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ source: "blank", width: 20, height: 15 }),
-        });
-        
-        if (!res.ok) throw new Error("Failed to create draft");
-        
-        const data = await res.json();
-        setDraftId(data.draftId);
-        setGrid(data.grid);
-      } catch (e) {
-        console.error(e);
-        alert("Failed to initialize editor session.");
-      } finally {
-        setLoading(false);
-      }
-    };
-    
-    initDraft();
-  }, []);
+  // Create Draft
+  const handleCreateDraft = async () => {
+    try {
+      setLoading(true);
+      const res = await fetch(`${API_URL}/editor/drafts`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ source: "blank", width: initWidth, height: initHeight }),
+      });
+      
+      if (!res.ok) throw new Error("Failed to create draft");
+      
+      const data = await res.json();
+      setDraftId(data.draftId);
+      setGrid(data.grid);
+    } catch (e) {
+      console.error(e);
+      alert("Failed to initialize editor session.");
+    } finally {
+      setLoading(false);
+    }
+  };
 
   // Handle Cell Click
   const handleCellClick = async (x: number, y: number) => {
@@ -240,7 +239,50 @@ export default function Editor() {
 
   return (
     <AppLayout variant="workspace">
-      <div className="editorPage">
+      {!draftId ? (
+        // --- Initialization Screen ---
+        <div className="editorPage" style={{ justifyContent: "center", alignItems: "center" }}>
+           <div className="card" style={{ width: 400, padding: 32 }}>
+             <h2 className="cardTitle" style={{ marginBottom: 8 }}>Create New Parking Lot</h2>
+             <p className="cardSub" style={{ marginBottom: 24 }}>Set the dimensions for your new grid.</p>
+             
+             <div style={{ marginBottom: 16 }}>
+               <label className="fieldLabel" style={{ display: "block", marginBottom: 8 }}>Width (Cells)</label>
+               <input 
+                 type="number" 
+                 className="numInput" 
+                 style={{ width: "100%" }}
+                 value={initWidth}
+                 onChange={(e) => setInitWidth(Number(e.target.value))}
+                 min={5} max={50}
+               />
+             </div>
+             
+             <div style={{ marginBottom: 24 }}>
+               <label className="fieldLabel" style={{ display: "block", marginBottom: 8 }}>Height (Cells)</label>
+               <input 
+                 type="number" 
+                 className="numInput" 
+                 style={{ width: "100%" }}
+                 value={initHeight}
+                 onChange={(e) => setInitHeight(Number(e.target.value))}
+                 min={5} max={50}
+               />
+             </div>
+             
+             <button 
+                className="btnPrimary" 
+                style={{ width: "100%", justifyContent: "center" }}
+                onClick={handleCreateDraft}
+                disabled={loading}
+             >
+               {loading ? <Loader2 className="spinner" size={16} /> : "Create Draft"}
+             </button>
+           </div>
+        </div>
+      ) : (
+        // --- Main Editor UI ---
+        <div className="editorPage">
         {/* Header */}
         <div className="editorHeader">
           <div className="editorTitleGroup">
@@ -341,6 +383,7 @@ export default function Editor() {
           </div>
         </div>
       </div>
+      )}
 
       {/* Save Dialog */}
       {saveDialogOpen && (

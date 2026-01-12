@@ -161,29 +161,39 @@ function Exit({ x, y, gridWidth, gridHeight, texture }: { x: number, y: number, 
 
 // --- Car Component ---
 
-function Car({ x, y, id }: { x: number, y: number, id: string }) {
+function Car({ x, y, rotation, id, color }: { x: number, y: number, rotation: number, id: string, color: string }) {
   // Use the convertible car model
   const { scene } = useGLTF("/assets/models/car-convertible.glb");
   
   // Clone scene for each car instance
   const clonedScene = useMemo(() => {
     const s = scene.clone(true);
-    // Optional: Add color variations based on ID if desired
-    return s;
-  }, [scene]);
+    
+    // Apply color to the car body
+    s.traverse((child) => {
+      if ((child as THREE.Mesh).isMesh) {
+        const mesh = child as THREE.Mesh;
+        // We clone the material so we don't affect other cars
+        const mat = mesh.material as THREE.MeshStandardMaterial;
+        const clonedMat = mat.clone();
+        
+        // Tint the car
+        clonedMat.color.set(color);
+        mesh.material = clonedMat;
+      }
+    });
 
-  // Interpolate position if needed, but for now strict grid position
-  // Adjust Y to sit on floor. Usually models are centered, so lift it up.
-  // car-convertible.glb might need scaling.
-  
+    return s;
+  }, [scene, color]);
+
   const position: [number, number, number] = [x * CELL_SIZE, 0.2, y * CELL_SIZE];
 
   return (
     <group position={position}>
       <primitive 
         object={clonedScene} 
-        scale={[1.5, 1.5, 1.5]} // Matched scale with other assets
-        rotation={[0, Math.PI, 0]} // Rotate 180 to face forward if needed, adjusting based on model default
+        scale={[1.5, 1.5, 1.5]} 
+        rotation={[0, rotation, 0]} 
       />
       {/* ID Label */}
       <Html position={[0, 2, 0]} center>
@@ -218,6 +228,15 @@ function SceneContent({ grid, timesteps, currentStepIndex }: { grid: GridDTO, ti
   texture.flipY = false;
 
   const currentStep = timesteps[currentStepIndex];
+  
+  // Identify cars that were present at t=0
+  const initialCarIds = useMemo(() => {
+    if (!timesteps || timesteps.length === 0) return new Set<string>();
+    return new Set(Object.keys(timesteps[0].cars || {}));
+  }, [timesteps]);
+  
+  // Keep track of car rotations to handle stops or lack of movement data
+  const carRotations = useRef<Record<string, number>>({});
 
   return (
     <group>
@@ -237,9 +256,58 @@ function SceneContent({ grid, timesteps, currentStepIndex }: { grid: GridDTO, ti
       })}
 
       {/* Dynamic Cars */}
-      {currentStep && currentStep.cars && Object.entries(currentStep.cars).map(([id, [x, y]]) => (
-        <Car key={id} id={id} x={x} y={y} />
-      ))}
+      {currentStep && currentStep.cars && Object.entries(currentStep.cars).map(([id, [x, y]]) => {
+        // Calculate Rotation
+        let rotation = carRotations.current[id] ?? Math.PI; // Default to facing back/camera if unknown
+
+        // Try to look ahead (current -> next)
+        const nextStep = timesteps[currentStepIndex + 1];
+        let dx = 0;
+        let dy = 0;
+
+        if (nextStep && nextStep.cars && nextStep.cars[id]) {
+            const [nx, ny] = nextStep.cars[id];
+            dx = nx - x;
+            dy = ny - y;
+        } 
+        
+        // If no future movement, look behind (prev -> current)
+        if (dx === 0 && dy === 0 && currentStepIndex > 0) {
+            const prevStep = timesteps[currentStepIndex - 1];
+            if (prevStep && prevStep.cars && prevStep.cars[id]) {
+                const [px, py] = prevStep.cars[id];
+                dx = x - px;
+                dy = y - py;
+            }
+        }
+
+        if (dx !== 0 || dy !== 0) {
+            // Calculate angle. 
+            // In grid: x is right (+x), y is down (+z)
+            // atan2(x, y) gives angle from Y axis (Z in 3D)
+            // atan2(y, x) gives angle from X axis (X in 3D)
+            
+            // We want 0 rad to be +Z (if model faces +Z) or -Z (if model faces -Z)
+            // Assuming model faces -Z (standard):
+            // +X movement (dx=1, dy=0) -> should rotate -90 deg (-PI/2)
+            // +Z movement (dx=0, dy=1) -> should rotate 180 deg (PI)
+            
+            // Let's use atan2(dx, dy) which is angle from Z axis?
+            // atan2(1, 0) -> PI/2. 
+            // atan2(0, 1) -> 0.
+            
+            // We need to offset by PI/2 to align with the observed model orientation:
+            // 0 -> Left, PI/2 -> Down, PI -> Right, 3PI/2 -> Up
+            rotation = Math.atan2(dx, dy) + Math.PI / 2; 
+            
+            carRotations.current[id] = rotation;
+        }
+
+        // Determine Color
+        const color = initialCarIds.has(id) ? "red" : "yellow";
+
+        return <Car key={id} id={id} x={x} y={y} rotation={rotation} color={color} />;
+      })}
     </group>
   );
 }

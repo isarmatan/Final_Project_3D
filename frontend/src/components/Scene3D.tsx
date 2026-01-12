@@ -246,12 +246,12 @@ export default function Scene3D({ grid, onCellClick }: Scene3DProps) {
             </mesh>
           </Suspense>
           
-          {/* Static Camera Controls - locked */}
+          {/* Interactive Camera Controls */}
           <OrbitControls 
             target={[centerX, 0, centerZ]} 
-            enableRotate={false} 
-            enablePan={false} 
-            enableZoom={false} 
+            enableRotate={true} 
+            enablePan={true} 
+            enableZoom={true} 
           />
         </Canvas>
       </div>
